@@ -1,19 +1,30 @@
-# GDPR Toolkit: Find, Protect, Erase — Group 5 (Roku nana)
+# GDPR Toolkit: Find, Protect, Erase — Group 5
 
-**Topic:** 3 · GDPR Toolkit: Find, Protect, Erase
-**Team:** 
+**Topic:** 3 · GDPR Toolkit: Find, Protect, Erase  ·  **Team:** Mathieu Gasnier (Owner & Lead), Mathis Beurotte (Steward), Thomas Chometon (Custodian), Thomas Murphy (Quality & Privacy)
 
-Mathieu Gasnier ==> Owner & Lead
-Mathis Beurotte ==> Steward
-Thomas Chometon ==> Custodian
-Thomas Murphy   ==> Quality & Privacy
+## The governance problem
 
+ShopFast collects personal data on customers through orders, payments, support tickets and marketing contacts. When a customer asks to see or delete her data, we have to find it everywhere, including free text in support tickets, and act within one month. We also have to prove what we did, and keep only what the law still requires, like ten years of accounting records.
+
+## What we built
+- Architecture diagram: `docs/architeture.png`
+- Governance pack: `governance/` (RoPA, DSAR procedure, RACI)
+
+## Run it on a fresh laptop (<= 15 minutes, 8 GB RAM)
+1. Prerequisites: Python 3.12, the course `shopfast-kit` data (already in `data/` in this repo)
+2. `python -m venv .venv` and activate it, then `pip install -r requirements.txt`
+3. TODO Thomas C.: commands to run the pipeline (load_db.py, pii_scan.py, erase_customer.py, re-scan)
+4. TODO Thomas C.: expected result
+
+## Repository map
 | Folder | Owner (role) | Content |
 |---|---|---|
 | `governance/` | Owner & Lead | RoPA, DSAR procedure, RACI |
-| `docs/` | Steward | PII inventory, architecture |
-| `src/` | Custodian | DB load, `erase_customer.py`, audit log |
-| `tests/` | Quality & Privacy | Presidio scanner, precision check, erasure tests |
-| `data/` | — | ShopFast CSVs (synthetic data only) |
+| `docs/` | Steward | TODO Mathis |
+| `src/` | Custodian | TODO Thomas C. |
+| `tests/` | Quality & Privacy | TODO Thomas M. |
 
-mettez a jour le readme  !!!!!
+## Limits and next steps
+- TODO Mathis
+- TODO Thomas C.
+- TODO Thomas M.
