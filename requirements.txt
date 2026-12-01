@@ -1,0 +1,3 @@
+presidio-analyzer
+pandas
+pytest
