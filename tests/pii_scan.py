@@ -140,7 +140,6 @@ def scan_csv(file_path, detect, rules):
             
             for result in detect(text):
 
-                # Ignore date detections in technical columns
                 if result.entity_type == "DATE_TIME" and column in (
                     "customer_id",
                     "ticket_id",
