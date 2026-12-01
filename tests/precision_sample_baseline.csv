@@ -1,0 +1,51 @@
+sample_id,file,row_index,column,entity_type,start,end,confidence,detection_method,inventory_id,is_correct,comment
+1,customers.csv,886,address,DATE_TIME,0,2,0.85,presidio,PII-007,FALSE,Street number misclassified as date
+2,order_items.csv,8173,order_item_id,DATE_TIME,0,4,0.85,presidio,,FALSE,"Technical order line identifier, not a date"
+3,customers.csv,835,phone,PHONE_NUMBER,0,12,0.4,presidio,PII-005,TRUE,Valid phone number format
+4,orders.csv,1459,channel,DATE_TIME,0,10,0.85,presidio,,FALSE,"Sales channel, not a date"
+5,order_items.csv,1524,order_item_id,DATE_TIME,0,4,0.85,presidio,,FALSE,"Technical order line identifier, not a date"
+6,payments.csv,2642,card_last4,DATE_TIME,0,4,0.85,presidio,PII-029,FALSE,"Partial card number, not a date"
+7,payments.csv,2943,card_last4,DATE_TIME,0,4,0.85,presidio,PII-029,FALSE,"Partial card number, not a date"
+8,customers.csv,1052,birth_date,DATE_TIME,0,10,0.85,presidio,PII-006,TRUE,Customer birth date
+9,customers.csv,122,signup_date,DATE_TIME,0,10,0.85,presidio,PII-011,TRUE,Personal account creation date (inventory PII-011)
+10,customers.csv,15,signup_date,DATE_TIME,0,10,0.6,presidio,PII-011,TRUE,Personal account creation date (inventory PII-011)
+11,orders.csv,542,channel,DATE_TIME,0,10,0.85,presidio,,FALSE,"Sales channel, not a date"
+12,customers.csv,1183,birth_date,DATE_TIME,0,10,0.85,presidio,PII-006,TRUE,Customer birth date
+13,order_items.csv,6102,order_item_id,DATE_TIME,0,4,0.85,presidio,,FALSE,"Technical order line identifier, not a date"
+14,order_items.csv,8235,unit_price_eur,PHONE_NUMBER,0,5,0.4,presidio,,FALSE,"Unit price, not a phone number"
+15,customers.csv,299,last_name,PERSON,0,7,0.85,presidio,PII-003,TRUE,Customer last name
+16,customers.csv,734,phone,PHONE_NUMBER,0,14,0.4,presidio,PII-005,TRUE,Valid phone number format
+17,customers.csv,526,birth_date,PHONE_NUMBER,0,10,0.4,presidio,PII-006,FALSE,Birth date misclassified as phone number
+18,order_items.csv,1074,unit_price_eur,PHONE_NUMBER,0,5,0.4,presidio,,FALSE,"Unit price, not a phone number"
+19,payments.csv,4686,card_last4,DATE_TIME,0,4,0.85,presidio,PII-029,FALSE,"Partial card number, not a date"
+20,customers.csv,270,last_name,PERSON,0,9,0.85,presidio,PII-003,TRUE,Customer last name
+21,order_items.csv,2419,unit_price_eur,PHONE_NUMBER,0,5,0.4,presidio,,FALSE,"Unit price, not a phone number"
+22,customers.csv,1069,last_name,PERSON,0,4,0.85,presidio,PII-003,TRUE,Customer last name
+23,customers.csv,22,email,EMAIL_ADDRESS,0,25,1.0,presidio,PII-004,TRUE,Valid email address format
+24,orders.csv,4843,channel,DATE_TIME,0,10,0.85,presidio,,FALSE,"Sales channel, not a date"
+25,customers.csv,1231,phone,DATE_TIME,0,13,0.85,presidio,PII-005,FALSE,Phone number misclassified as date
+26,customers.csv,225,birth_date,DATE_TIME,0,10,0.85,presidio,PII-006,TRUE,Customer birth date
+27,customers.csv,355,phone,DATE_TIME,6,14,0.85,presidio,PII-005,FALSE,Phone number misclassified as date
+28,customers.csv,188,first_name,PERSON,0,5,0.85,presidio,PII-002,TRUE,Customer first name
+29,marketing_campaign_export.csv,62,first_name,PERSON,0,4,0.85,presidio,PII-040,TRUE,Customer first name
+30,payments.csv,926,card_last4,DATE_TIME,0,4,0.85,presidio,PII-029,FALSE,"Partial card number, not a date"
+31,orders.csv,2696,channel,DATE_TIME,0,10,0.85,presidio,,FALSE,"Sales channel, not a date"
+32,customers.csv,1119,postal_code,DATE_TIME,0,5,0.85,presidio,PII-009,FALSE,Postal code misclassified as date
+33,order_items.csv,5786,order_item_id,DATE_TIME,0,4,0.85,presidio,,FALSE,"Technical order line identifier, not a date"
+34,customers.csv,1100,birth_date,PHONE_NUMBER,0,10,0.4,presidio,PII-006,FALSE,Birth date misclassified as phone number
+35,orders.csv,4560,channel,DATE_TIME,0,10,0.85,presidio,,FALSE,"Sales channel, not a date"
+36,marketing_campaign_export.csv,532,first_name,PERSON,0,5,0.85,presidio,PII-040,TRUE,Customer first name
+37,orders.csv,170,channel,DATE_TIME,0,10,0.85,presidio,,FALSE,"Sales channel, not a date"
+38,customers.csv,7,city,LOCATION,0,6,0.85,presidio,PII-008,TRUE,Customer city (quasi-identifier)
+39,payments.csv,740,card_last4,DATE_TIME,0,4,0.85,presidio,PII-029,FALSE,"Partial card number, not a date"
+40,order_items.csv,1889,order_item_id,DATE_TIME,0,4,0.85,presidio,,FALSE,"Technical order line identifier, not a date"
+41,customers.csv,723,email,EMAIL_ADDRESS,0,29,1.0,presidio,PII-004,TRUE,Valid email address format
+42,customers.csv,751,birth_date,DATE_TIME,0,10,0.85,presidio,PII-006,TRUE,Customer birth date
+43,support_tickets.csv,132,message,DATE_TIME,34,40,0.85,presidio,,FALSE,"Order reference in free text, not a date"
+44,marketing_campaign_export.csv,107,first_name,PERSON,0,5,0.85,presidio,PII-040,TRUE,Customer first name
+45,customers.csv,438,birth_date,DATE_TIME,0,10,0.85,presidio,PII-006,TRUE,Customer birth date
+46,orders.csv,529,channel,DATE_TIME,0,10,0.85,presidio,,FALSE,"Sales channel, not a date"
+47,order_items.csv,2635,order_item_id,DATE_TIME,0,4,0.85,presidio,,FALSE,"Technical order line identifier, not a date"
+48,payments.csv,2954,card_last4,DATE_TIME,0,4,0.85,presidio,PII-029,FALSE,"Partial card number, not a date"
+49,payments.csv,3469,card_last4,DATE_TIME,0,4,0.85,presidio,PII-029,FALSE,"Partial card number, not a date"
+50,order_items.csv,3804,order_item_id,DATE_TIME,0,4,0.85,presidio,,FALSE,"Technical order line identifier, not a date"

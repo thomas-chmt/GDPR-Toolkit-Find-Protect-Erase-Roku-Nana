@@ -5,4 +5,5 @@ __pycache__/
 *.duckdb
 *.duckdb.wal
 *.tmp
+*.local.csv
 exports/

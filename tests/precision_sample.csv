@@ -1,0 +1,51 @@
+sample_id,file,row_index,column,entity_type,start,end,confidence,detection_method,inventory_id,is_correct,comment
+1,customers.csv,221,city,PERSON,0,6,0.85,presidio,PII-008,FALSE,"City name, not a person"
+2,customers.csv,288,city,PERSON,0,4,0.85,presidio,PII-008,FALSE,"City name, not a person"
+3,customers.csv,946,signup_date,DATE_TIME,0,10,0.85,presidio,PII-011,TRUE,Personal account creation date per inventory
+4,customers.csv,510,first_name,PERSON,0,8,0.85,presidio,PII-002,TRUE,Customer first name
+5,customers.csv,504,address,LOCATION,11,18,0.85,presidio,PII-007,TRUE,Street-name component of a personal address
+6,customers.csv,553,phone,PHONE_NUMBER,0,12,0.4,presidio,PII-005,TRUE,Phone number in customer contact field
+7,customers.csv,757,signup_date,DATE_TIME,0,10,0.85,presidio,PII-011,TRUE,Personal account creation date per inventory
+8,customers.csv,1193,first_name,PERSON,0,9,0.85,presidio,PII-002,TRUE,Customer first name
+9,marketing_campaign_export.csv,546,first_name,PERSON,0,10,0.85,presidio,PII-040,TRUE,Customer first name
+10,customers.csv,1029,city,PERSON,0,5,0.85,presidio,PII-008,FALSE,"City name, not a person"
+11,customers.csv,971,phone,PHONE_NUMBER,0,13,0.4,presidio,PII-005,TRUE,Phone number in customer contact field
+12,customers.csv,117,birth_date,DATE_TIME,0,10,0.85,presidio,PII-006,TRUE,Customer date of birth
+13,customers.csv,519,signup_date,DATE_TIME,0,10,0.85,presidio,PII-011,TRUE,Personal account creation date per inventory
+14,customers.csv,1006,email,EMAIL_ADDRESS,0,24,1.0,presidio,PII-004,TRUE,Customer email address
+15,customers.csv,214,birth_date,DATE_TIME,0,10,0.6,presidio,PII-006,TRUE,Customer date of birth
+16,customers.csv,858,signup_date,DATE_TIME,0,10,0.85,presidio,PII-011,TRUE,Personal account creation date per inventory
+17,customers.csv,380,first_name,PERSON,0,6,0.85,presidio,PII-002,TRUE,Customer first name
+18,customers.csv,453,email,EMAIL_ADDRESS,0,25,1.0,presidio,PII-004,TRUE,Customer email address
+19,customers.csv,313,phone,PHONE_NUMBER,0,15,0.4,presidio,PII-005,TRUE,Phone number in customer contact field
+20,customers.csv,1063,signup_date,DATE_TIME,0,10,0.85,presidio,PII-011,TRUE,Personal account creation date per inventory
+21,customers.csv,268,city,LOCATION,0,6,0.85,presidio,PII-008,TRUE,City in customer address
+22,support_tickets.csv,9,agent_notes,DATE_TIME,14,24,0.85,presidio,,TRUE,Customer date of birth
+23,customers.csv,469,phone,PHONE_NUMBER,0,12,0.4,presidio,PII-005,TRUE,Phone number in customer contact field
+24,customers.csv,72,first_name,PERSON,0,5,0.85,presidio,PII-002,TRUE,Customer first name
+25,customers.csv,1160,first_name,PERSON,0,6,0.85,presidio,PII-002,TRUE,Customer first name
+26,customers.csv,991,phone,PHONE_NUMBER,0,13,0.4,presidio,PII-005,TRUE,Phone number in customer contact field
+27,customers.csv,185,signup_date,DATE_TIME,0,10,0.85,presidio,PII-011,TRUE,Personal account creation date per inventory
+28,customers.csv,91,birth_date,DATE_TIME,0,10,0.6,presidio,PII-006,TRUE,Customer date of birth
+29,customers.csv,389,signup_date,DATE_TIME,0,10,0.85,presidio,PII-011,TRUE,Personal account creation date per inventory
+30,customers.csv,49,address,PERSON,9,20,0.85,presidio,PII-007,FALSE,"Street name, not a person in this context"
+31,customers.csv,1019,first_name,PERSON,0,6,0.85,presidio,PII-002,TRUE,Customer first name
+32,products.csv,50,supplier,PERSON,9,18,0.85,presidio,,FALSE,"Supplier company name, not a person"
+33,customers.csv,697,email,EMAIL_ADDRESS,0,25,1.0,presidio,PII-004,TRUE,Customer email address
+34,customers.csv,282,first_name,PERSON,0,8,0.85,presidio,PII-002,TRUE,Customer first name
+35,marketing_campaign_export.csv,91,first_name,PERSON,0,6,0.85,presidio,PII-040,TRUE,Customer first name
+36,customers.csv,892,first_name,PERSON,2,9,0.85,presidio,PII-002,TRUE,Customer first name
+37,customers.csv,1191,birth_date,DATE_TIME,0,10,0.85,presidio,PII-006,TRUE,Customer date of birth
+38,customers.csv,936,city,PERSON,0,7,0.85,presidio,PII-008,FALSE,"City name, not a person"
+39,customers.csv,746,first_name,PERSON,0,5,0.85,presidio,PII-002,TRUE,Customer first name
+40,customers.csv,709,address,PERSON,6,24,0.85,presidio,PII-007,FALSE,"Street name, not a person in this context"
+41,customers.csv,311,first_name,PERSON,0,4,0.85,presidio,PII-002,TRUE,Customer first name
+42,marketing_campaign_export.csv,333,first_name,PERSON,0,3,0.85,presidio,PII-040,TRUE,Customer first name
+43,customers.csv,853,signup_date,DATE_TIME,0,10,0.85,presidio,PII-011,TRUE,Personal account creation date per inventory
+44,customers.csv,136,signup_date,DATE_TIME,0,10,0.85,presidio,PII-011,TRUE,Personal account creation date per inventory
+45,customers.csv,522,first_name,PERSON,0,8,0.85,presidio,PII-002,TRUE,Customer first name
+46,customers.csv,5,signup_date,DATE_TIME,0,10,0.6,presidio,PII-011,TRUE,Personal account creation date per inventory
+47,customers.csv,157,signup_date,DATE_TIME,0,10,0.85,presidio,PII-011,TRUE,Personal account creation date per inventory
+48,customers.csv,1170,phone,PHONE_NUMBER,0,15,0.4,presidio,PII-005,TRUE,Phone number in customer contact field
+49,customers.csv,541,birth_date,DATE_TIME,0,10,0.85,presidio,PII-006,TRUE,Customer date of birth
+50,customers.csv,687,first_name,PERSON,0,10,0.85,presidio,PII-002,TRUE,Customer first name

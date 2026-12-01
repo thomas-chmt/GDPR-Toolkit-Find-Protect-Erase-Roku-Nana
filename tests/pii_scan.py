@@ -18,6 +18,59 @@ ENTITIES = [
     "DATE_TIME",
 ]
 
+DATE_EXCLUDED_COLUMNS = {
+    "customer_id",
+    "ticket_id",
+    "order_id",
+    "order_item_id",
+    "payment_id",
+    "product_id",
+    "created_at",
+    "order_date",
+    "payment_date",
+    "channel",
+    "card_last4",
+    "postal_code",
+    "phone",
+    "email",
+    "address",
+    "quantity",
+    "unit_price_eur",
+    "total_amount_eur",
+    "amount",
+    "status",
+    "currency",
+    "method",
+    "sku",
+    "is_active",
+    "marketing_consent",
+    "loyalty_tier",
+    "category",
+    "campaign",
+}
+
+PHONE_EXCLUDED_COLUMNS = {
+    "customer_id",
+    "ticket_id",
+    "order_id",
+    "order_item_id",
+    "payment_id",
+    "product_id",
+    "birth_date",
+    "signup_date",
+    "created_at",
+    "order_date",
+    "payment_date",
+    "unit_price_eur",
+    "total_amount_eur",
+    "amount",
+    "quantity",
+    "card_last4",
+    "postal_code",
+    "sku",
+}
+
+
 OUTPUT_COLUMNS = [
     "file",
     "row_index",
@@ -99,6 +152,39 @@ def create_detector(analyzer, threshold):
     return detect
 
 
+def is_relevant_detection(column, text, result):
+    """Filter irrelevant detections using column context"""
+
+    column = column.lower()
+
+    detected_text = text[
+        result.start:result.end
+    ].strip()
+
+    if result.entity_type == "DATE_TIME":
+
+        if column in DATE_EXCLUDED_COLUMNS:
+            return False
+
+        if detected_text.isdigit():
+            return False
+
+    if result.entity_type == "PHONE_NUMBER":
+
+        if column in PHONE_EXCLUDED_COLUMNS:
+            return False
+
+        digit_count = sum(
+            char.isdigit()
+            for char in detected_text
+        )
+
+        if digit_count < 7:
+            return False
+
+    return True
+
+
 def scan_csv(file_path, detect, rules):
     """Scan the non-empty cells in the CSV files."""
 
@@ -138,19 +224,12 @@ def scan_csv(file_path, detect, rules):
                 })
 
             
+            
             for result in detect(text):
 
-                if result.entity_type == "DATE_TIME" and column in (
-                    "customer_id",
-                    "ticket_id",
-                    "order_id",
-                    "payment_id",
-                    "product_id",
-                    "created_at",
-                    "order_date",
-                    "payment_date",
-                ):
+                if not is_relevant_detection(column, text, result):
                     continue
+
 
                 findings.append({
                     "file": file_path.name,
