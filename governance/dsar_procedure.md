@@ -29,16 +29,16 @@ Camille Rousseau asks to delete her data. Search by email and phone finds a seco
 
 - raw.customers: both accounts deleted
 - raw.orders: 9 orders kept (7 under 10423, 2 under 11233), customer_id replaced by a random surrogate (ERASED-\<uuid\>), kept for 10 years under the accounting obligation, art. 17.3.b lets us refuse erasure here
-- raw.payments: kept with the orders, same reason, card_last4 already NULL where applicable
-- raw.support_tickets: her 2 tickets deleted
-- raw.marketing_campaign_export: her row deleted, and a salted hash of her email is added to governance.marketing_suppression so a later import of the marketing list cannot re-add her
+- raw.payments: 9 payments kept with the orders for the same reason, card_last4 anonymised to NULL on the ones that still had it
+- raw.support_tickets: her 2 tickets anonymised, not deleted: customer_id replaced by the same surrogate, message and agent_notes redacted (name, email, phone, IBAN, card number, address, other dates replaced by \<TYPE\>), kept 5 years
+- raw.marketing_campaign_export: her row deleted, and a keyed hash (HMAC-SHA256) of her email is added to governance.marketing_suppression so a later import of the marketing list cannot re-add her
 - tests/pii_scan.py re-run after the erasure: zero hits on her name, email or phone
 - audit/erasure_log.csv: one line per table, no name or email, just table, action, row count
-- this project has no backups outside the database and the data/ CSVs. If raw.orders and raw.payments were reloaded from data/orders.csv and data/payments.csv, the customer_id would come back unless the source files were cleaned too. src/erase_customer.py already rewrites data/*.csv after the database update (PII-043), so no manual step is needed here.
+- this project has no backups outside the database and the data/ CSVs. If raw.orders, raw.payments and raw.support_tickets were reloaded from data/*.csv, the customer_id would come back unless the source files were cleaned too. src/erase_customer.py already rewrites data/*.csv after the database update (PII-043), so no manual step is needed here.
 
 ## Reply to the customer
 
-We deleted your account and the duplicate one registered under the same details, along with your support messages.
+We deleted your account and the duplicate one registered under the same details, and your support messages were anonymised: your name and contact details were removed from them.
 We removed you from our marketing list and recorded a do-not-contact marker, so a future import cannot add you back.
 We kept your order and payment history, because French law requires us to keep accounting records for 10 years after each purchase, until 2036-10-20.
 Your name and contact details are no longer attached to these records, replaced by a random reference that is not linked to you anymore.
