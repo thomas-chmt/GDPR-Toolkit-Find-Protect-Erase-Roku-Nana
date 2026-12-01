@@ -1,1 +1,4 @@
+presidio-analyzer
+pandas
+pytest
 duckdb==1.5.6
