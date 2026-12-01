@@ -25,7 +25,7 @@ Legal deadline: J+30 (art. 12.3). If more time is needed because the request is 
 
 ## Example: customer 10423
 
-Camille Rousseau asks to delete her data. Search by email and phone finds a second account, 11233, same email, phone, address and birth date, just a different name casing. Both are treated as one request.
+Customer 10423 asks to delete her data. Search by email and phone finds a second account, 11233, same email, phone, address and birth date, just a different name casing. Both are treated as one request.
 
 - raw.customers: both accounts deleted
 - raw.orders: 9 orders kept (7 under 10423, 2 under 11233), customer_id replaced by a random surrogate (ERASED-\<uuid\>), kept for 10 years under the accounting obligation, art. 17.3.b lets us refuse erasure here
