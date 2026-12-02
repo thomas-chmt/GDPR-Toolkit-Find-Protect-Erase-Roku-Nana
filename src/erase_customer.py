@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB = ROOT / "shopfast.duckdb"
 DEFAULT_DATA = ROOT / "data"
 DEFAULT_EXPORTS = ROOT / "exports"
-AUDIT_CSV = ROOT / "audit" / "erasure_log.csv"
+DEFAULT_AUDIT = ROOT / "audit" / "erasure_log.csv"
+DEFAULT_INVENTORY = ROOT / "docs" / "pii_inventory.csv"
 AUDIT_FIELDS = ["request_id", "executed_at", "executed_by", "table_name", "action", "rows_affected", "legal_basis"]
 
 # Legal bases, as written in docs/pii_inventory.csv (inventory ids in brackets)
@@ -29,9 +30,17 @@ ACCOUNTING = "Art. 6(1)(c) legal obligation: accounting records kept 10 years, C
 CARD = "Art. 17.1 GDPR: card digits not needed for accounting (PII-029)"
 SUPPORT = "Art. 6(1)(f) legitimate interest: tickets kept 5 years anonymised, Code civil art. 2224 (PII-031..037)"
 SOURCE_FILES = "Erase in the raw CSVs too, otherwise the next load brings the person back (PII-043)"
+MENTIONS = "Art. 17.1 GDPR: the person's identifiers found in any column of a kept row"
+SCHEMA = "Art. 30 GDPR: column missing from docs/pii_inventory.csv, the Steward must classify it"
 
 IDENTITY_COLS = ["customer_id", "first_name", "last_name", "email", "phone", "birth_date", "address"]
 SYNCED_TABLES = ["customers", "orders", "payments", "support_tickets", "marketing_campaign_export"]
+# Ticket columns that hold no free text: every OTHER column of the person's tickets is redacted,
+# so a column added later (e.g. contact_email) is anonymised too
+TICKET_KEEP_COLS = {"ticket_id", "customer_id", "created_at", "channel", "subject"}
+# Kept tables searched column by column for the person's identifiers (customers and the
+# marketing export are not: her rows there are deleted, the other rows belong to other people)
+SWEPT_TABLES = ["orders", "order_items", "payments", "products", "support_tickets"]
 
 # Generic PII found in ticket free text (see PII-036 / PII-037). Order matters: IBAN before card before phone.
 REDACTIONS = [
@@ -126,6 +135,37 @@ def redact_own(text, pattern, names):
     return text
 
 
+def columns_of(con, table):
+    return [d[0] for d in con.execute(f"SELECT * FROM raw.{table} LIMIT 0").description]
+
+
+def unclassified_columns(con, inventory_path):
+    """Columns present in the data but absent from the PII inventory (e.g. a CSV that gained a column)."""
+    if not inventory_path.exists():
+        return []
+    with inventory_path.open(newline="", encoding="utf-8-sig") as f:
+        known = {(r["table"], r["column"]) for r in csv.DictReader(f)}
+    missing = []
+    for (table,) in con.execute(
+            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'raw' ORDER BY 1").fetchall():
+        if (table, "*") in known:
+            continue
+        missing += [f"{table}.{c}" for c in columns_of(con, table) if (table, c) not in known]
+    return missing
+
+
+def sweep_mentions(con, table, pattern):
+    """Replace the person's identifiers by <PERSON> in every column of every row of a kept table."""
+    cols = columns_of(con, table)
+    changed = 0
+    for rowid, *values in con.execute(f"SELECT rowid, * FROM raw.{table}").fetchall():
+        hits = {c: v for c, v in zip(cols, values) if isinstance(v, str) and pattern.search(v)}
+        for col, value in hits.items():
+            con.execute(f'UPDATE raw.{table} SET "{col}" = ? WHERE rowid = ?', [pattern.sub("<PERSON>", value), rowid])
+        changed += bool(hits)
+    return changed
+
+
 def generic_pii_left(text):
     return sum(len(rx.findall(text or "")) for label, rx in REDACTIONS)
 
@@ -172,10 +212,11 @@ def verify(con, ids, surrogate, pattern, own_ticket_ids, data_dir, exports_dir):
         "SELECT count(*) FROM raw.payments WHERE card_last4 IS NOT NULL AND order_id IN "
         "(SELECT order_id FROM raw.orders WHERE customer_id = ?)", [surrogate]).fetchone()[0]
     if own_ticket_ids:
-        rows = con.execute(f"SELECT message, agent_notes FROM raw.support_tickets "
+        text_cols = [c for c in columns_of(con, "support_tickets") if c not in TICKET_KEEP_COLS]
+        rows = con.execute(f"SELECT {', '.join(f'{chr(34)}{c}{chr(34)}' for c in text_cols)} FROM raw.support_tickets "
                            f"WHERE ticket_id IN ({placeholders(own_ticket_ids)})", own_ticket_ids).fetchall()
         checks["raw.support_tickets: PII left in the person's kept tickets"] = sum(
-            generic_pii_left(m) + generic_pii_left(a) for m, a in rows)
+            generic_pii_left(v) for r in rows for v in r)
     # Full-text search of the person's identifiers: every DB table, every source CSV, every export file
     for (table,) in con.execute(
             "SELECT table_name FROM information_schema.tables WHERE table_schema = 'raw' ORDER BY 1").fetchall():
@@ -200,13 +241,29 @@ def main():
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA, help="source CSV folder, erased too (PII-043)")
     parser.add_argument("--exports", type=Path, default=DEFAULT_EXPORTS)
+    parser.add_argument("--audit", type=Path, default=DEFAULT_AUDIT, help="audit CSV the log is appended to")
+    parser.add_argument("--inventory", type=Path, default=DEFAULT_INVENTORY, help="PII inventory (schema check)")
     parser.add_argument("--no-linked", action="store_true", help="do not erase linked (duplicate) accounts")
     parser.add_argument("--dry-run", action="store_true", help="show what would be done, change nothing")
     args = parser.parse_args()
 
+    # Secret key of the suppression-list hash. No default: with a key written in the code, anyone
+    # reading the repo could hash a list of e-mails and find who asked to be erased.
+    key = os.environ.get("ERASURE_HASH_KEY", "")
+    if not key:
+        if not args.dry_run:
+            sys.exit("ERROR: ERASURE_HASH_KEY is not set. It is the secret of the marketing suppression list,\n"
+                     "kept by the DPO and never written in Git. See README, section 'Run it'.")
+        key = uuid.uuid4().hex  # dry run: everything is rolled back, any key will do
+    key = key.encode()
+
     if not args.db.exists():
         sys.exit(f"ERROR: {args.db} not found, run: python src/load_db.py")
     con = duckdb.connect(str(args.db))
+    unclassified = unclassified_columns(con, args.inventory)
+    for col in unclassified:
+        print(f"WARNING: column {col} is not in {args.inventory.name}: erased by the identifier search, "
+              f"but the Steward must classify it")
     ids, accounts = find_accounts(con, args.customer_id, not args.no_linked)
     pattern = build_pattern(accounts)
     names = own_name_pattern(accounts)
@@ -220,6 +277,8 @@ def main():
     print(f"[{mode}] request {args.request} by {args.by} - accounts to erase: {', '.join(id_list)}")
 
     log = []  # (table, action, rows, legal basis)
+    if unclassified:  # column names only, no personal data
+        log.append(("schema check", "UNCLASSIFIED columns: " + "; ".join(unclassified), len(unclassified), SCHEMA))
 
     # Export files: computed first, written only after the DB commit
     export_changes = []
@@ -238,7 +297,6 @@ def main():
             email_hash VARCHAR PRIMARY KEY, added_on DATE DEFAULT current_date)""")
 
         # 1. Suppression list (before the email disappears)
-        key = os.environ.get("ERASURE_HASH_KEY", "local-dev-key-change-me").encode()
         n = 0
         for email in emails:
             digest = hmac.new(key, email.encode(), hashlib.sha256).hexdigest()
@@ -254,17 +312,15 @@ def main():
         log.append(("e-mailing processor", "NOTIFY: delete your copy", n, PROCESSOR))
 
         # 3. Support tickets: KEEP 5 years, ANONYMISED (PII-031..037)
-        tickets = con.execute("SELECT ticket_id, customer_id, message, agent_notes FROM raw.support_tickets").fetchall()
-        own = [t for t in tickets if t[1] in ids]
-        others = [t for t in tickets if t[1] not in ids and mentions(pattern, t[2:])]
-        for tid, _, msg, notes in own:
-            con.execute("UPDATE raw.support_tickets SET customer_id = ?, message = ?, agent_notes = ? WHERE ticket_id = ?",
-                        [surrogate, redact_own(msg, pattern, names), redact_own(notes, pattern, names), tid])
+        #    Every column except the fixed ones is redacted, so an extra column is covered too.
+        text_cols = [c for c in columns_of(con, "support_tickets") if c not in TICKET_KEEP_COLS]
+        own = con.execute(f"SELECT ticket_id, {', '.join(chr(34) + c + chr(34) for c in text_cols)} "
+                          f"FROM raw.support_tickets WHERE customer_id IN ({id_ph})", id_list).fetchall()
+        sets = ", ".join(f'"{c}" = ?' for c in ["customer_id"] + text_cols)
+        for tid, *texts in own:
+            con.execute(f"UPDATE raw.support_tickets SET {sets} WHERE ticket_id = ?",
+                        [surrogate] + [redact_own(t, pattern, names) for t in texts] + [tid])
         log.append(("raw.support_tickets", "ANONYMISE own tickets (surrogate id + text redacted)", len(own), SUPPORT))
-        for tid, _, msg, notes in others:  # another customer's ticket mentions her: remove only her identifiers
-            con.execute("UPDATE raw.support_tickets SET message = ?, agent_notes = ? WHERE ticket_id = ?",
-                        [pattern.sub("<PERSON>", msg or "") or None, pattern.sub("<PERSON>", notes or "") or None, tid])
-        log.append(("raw.support_tickets", "REDACT mentions in other customers' tickets", len(others), SUPPORT))
 
         # 4. Payments: KEEP amounts, ANONYMISE card digits
         orders_of = f"SELECT order_id FROM raw.orders WHERE customer_id IN ({id_ph})"
@@ -281,7 +337,15 @@ def main():
                         [surrogate] + id_list).fetchone()[0]
         log.append(("raw.orders", "KEEP, customer_id -> random surrogate", n, ACCOUNTING))
 
-        # 6. Customer accounts: DELETE rows (PII-001..013)
+        # 6. Every kept table, every column (including columns added since the inventory): her identifiers
+        #    -> <PERSON>. Covers other customers' tickets that mention her.
+        if pattern:
+            for table in SWEPT_TABLES:
+                n = sweep_mentions(con, table, pattern)
+                if n or table == "support_tickets":
+                    log.append((f"raw.{table}", "REDACT her identifiers in kept rows (any column)", n, MENTIONS))
+
+        # 7. Customer accounts: DELETE rows (PII-001..013)
         n = con.execute(f"DELETE FROM raw.customers WHERE customer_id IN ({id_ph})", id_list).fetchone()[0]
         log.append(("raw.customers", "DELETE account rows", n, CONTRACT_END))
 
@@ -323,14 +387,14 @@ def main():
     con.close()
 
     # Audit CSV (kept in Git, survives a DB reset). No personal data, no customer id, no surrogate.
-    AUDIT_CSV.parent.mkdir(exist_ok=True)
-    new_file = not AUDIT_CSV.exists()
-    with AUDIT_CSV.open("a", newline="", encoding="utf-8") as f:
+    args.audit.parent.mkdir(parents=True, exist_ok=True)
+    new_file = not args.audit.exists()
+    with args.audit.open("a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         if new_file:
             writer.writerow(AUDIT_FIELDS)
         writer.writerows([(args.request, now, args.by, t, a, r, b) for t, a, r, b in log + [verdict]])
-    print(f"\nAudit log appended to {AUDIT_CSV.relative_to(ROOT)}")
+    print(f"\nAudit log appended to {args.audit}")
     print("RESULT:", "ERASED - zero hits left" if leftover == 0 else f"INCOMPLETE - {leftover} hits left")
     return 0 if leftover == 0 else 1
 
