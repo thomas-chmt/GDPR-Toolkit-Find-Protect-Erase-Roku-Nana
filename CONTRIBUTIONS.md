@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | Mathieu Gasnier | Owner & Lead | `governance/` (ropa.csv, dsar_procedure.md, raci.md, checkpoint1.pdf) | — | 5 |
 | Mathis Beurotte | Steward | `docs/pii_inventory.csv` | Architecture diagram (`docs/architeture.png`), glossary | 3 |
-| Thomas Chometon | Custodian | `src/load_db.py`, `src/erase_customer.py` | Built the synthetic `data/` CSVs, first `requirements.txt` and `README.md` draft | 5 |
+| Thomas Chometon | Custodian | `src/load_db.py`, `src/erase_customer.py`, `tests/test_erase_customer.py` | Repo skeleton, copied the course ShopFast CSVs into `data/`, first `requirements.txt` and `README.md` draft | 8 |
 | Thomas Murphy | Quality & Privacy | `tests/pii_scan.py` | `tests/verify_erasure.py`, `tests/precision_check.py`, `.gitignore` | 7 |
 
 Commit counts from `git log --no-merges`, one entry per person (same author under two git names or emails counted once).
