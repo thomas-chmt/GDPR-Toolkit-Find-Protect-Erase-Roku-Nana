@@ -21,7 +21,7 @@ ShopFast collects personal data on customers through orders, payments, support t
 | Folder | Owner (role) | Content |
 |---|---|---|
 | `governance/` | Owner & Lead | RoPA, DSAR procedure, RACI |
-| `docs/` | Steward | TODO Mathis | PII inventory (pii_inventory.csv, 52 lines) and how to read it (pii_inventory.md), glossary with owner and date for each term, architecture diagram
+| `docs/` | Steward | PII inventory (pii_inventory.csv, 52 lines) and how to read it (pii_inventory.md), glossary with owner and date for each term, architecture diagram | 
 | `src/` | Custodian | TODO Thomas C. |
 | `tests/` | Quality & Privacy | PII scanner using Microsoft Presidio and 21 inventory rules, precision evaluation (38% to 86%), 8 automated tests and 22 independent erasure checks. |
 
