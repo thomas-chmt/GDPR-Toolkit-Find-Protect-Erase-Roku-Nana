@@ -22,9 +22,9 @@ ShopFast collects personal data on customers through orders, payments, support t
 | `governance/` | Owner & Lead | RoPA, DSAR procedure, RACI |
 | `docs/` | Steward | TODO Mathis |
 | `src/` | Custodian | TODO Thomas C. |
-| `tests/` | Quality & Privacy | TODO Thomas M. |
+| `tests/` | Quality & Privacy | PII scanner using Microsoft Presidio and 21 inventory rules, precision evaluation (38% to 86%), 8 automated tests and 22 independent erasure checks. |
 
 ## Limits and next steps
 - TODO Mathis
 - TODO Thomas C.
-- TODO Thomas M.
+- Quality & Privacy: Presidio precision improved from 38% to 86% on two samples of 50 detections. Recall was not measured, and some false positives remain in person-name recognition.
